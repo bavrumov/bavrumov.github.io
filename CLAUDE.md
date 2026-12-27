@@ -53,6 +53,15 @@ Content is driven by three XML files — no database, no API:
 
 To add a new file to the desktop: add an `<item>` to `filestructure.xml`, then add a matching `<file>` with `<name>` and `<content>` to `filedata.xml`.
 
+### Programs (`.exe` items)
+
+`akr.exe` and `akr2.exe` play Lambta's Flash games *A Koopa's Revenge 1 & 2*. They are ordinary items in the two XML files whose content is an `<iframe>` of `/akr/?game=akr|akr2`:
+
+- `akr/index.html` is self-contained: it runs the SWFs in `akr/` with [Ruffle](https://ruffle.rs) (pinned version from jsDelivr, with an SRI hash; update both together), and has the key hints and touch controls for each game.
+- `createNewWindow` passes `.exe` titles to `setUpProgramWindow` (`oldWindow.js`), which sizes the window on screen and pauses the game while it is minimized.
+- The icon comes from the name: `akr.exe` gets the CSS class `akr` (`main.css`) and `ico/programs/akr.png` in the title bar.
+- `/?run=akr.exe` opens a program on load. The project cards on borisavrumov.com link to this, so keep it working.
+
 ### Password protection
 
 `passwordProtection.js` hashes user input as `MD5("gottem," + input)` and looks it up in `hashlookup.xml`. The `.password` CSS class on a desktop item triggers this flow instead of the normal open.

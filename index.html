@@ -140,6 +140,10 @@
 		});
 
 		activateEncryption();
+
+		// Links can open a program straight away, e.g. /?run=akr.exe
+		var program = new URLSearchParams(location.search).get("run");
+		if (program && isProgram(program)) retrieveNode(program);
 	});
 	</script>
 </head>
@@ -248,6 +252,16 @@
 						<li class="item">
 							<a href="https://bavrumov.github.io/durak-card-game/" target="_blank" rel="noopener">
 								<img class="icon" src="ico/programs/durak.png" />Durak Card Game
+							</a>
+						</li>
+						<li class="item">
+							<a href="https://github.com/bavrumov/koopas-revenge-3ds" target="_blank" rel="noopener">
+								<img class="icon" src="ico/programs/akr.png" />Koopa's Revenge
+							</a>
+						</li>
+						<li class="item">
+							<a href="https://github.com/bavrumov/koopas-revenge-2-3ds" target="_blank" rel="noopener">
+								<img class="icon" src="ico/programs/akr2.png" />Koopa's Revenge 2
 							</a>
 						</li>
 						<li class="item">

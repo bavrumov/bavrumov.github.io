@@ -8,6 +8,8 @@ The site simulates a Windows 98 desktop. Icons are draggable, windows are resiza
 
 Tucked away in the Start menu's Shut Down dialog is an option to **Restart in MS-DOS mode**, which drops you into `/ms-dos` — a faithful terminal recreation with a `Paycheck.sh` command that calculates take-home salary by zip code.
 
+`akr.exe` and `akr2.exe` run *A Koopa's Revenge* 1 and 2 in a window, with touch controls on phones. The games are © [Lambta](https://lambta.co/), who offers the SWFs as free downloads; they play here through [Ruffle](https://ruffle.rs). My native Nintendo 3DS ports of them are [here](https://github.com/bavrumov/koopas-revenge-3ds) and [here](https://github.com/bavrumov/koopas-revenge-2-3ds).
+
 ## Architecture at a glance
 
 Content lives in three XML files:

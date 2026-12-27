@@ -30,6 +30,51 @@ function createNewWindow(title, content, height, width) {
 		left: Math.floor(100 + window.outerWidth * 0.6 * Math.random())
 	});
 	wireUpWindowButtons(myWin.windowElement, head);
+	if (isProgram(head))
+		setUpProgramWindow(myWin.windowElement);
+}
+
+function isProgram(name) {
+	return name.substring(name.length-4)==".exe";
+}
+
+/*Program windows (.exe) hold a page in an iframe, e.g. the games in /akr
+ *They open at the program's size, or the screen's if that is smaller, and fully on screen
+ */
+function setUpProgramWindow(windowElement) {
+	var frame = windowElement.querySelector('iframe');
+	if (!frame) return;
+	var touch = window.matchMedia('(pointer: coarse)').matches;
+	var roomX = window.innerWidth, roomY = window.innerHeight - 30; // 30: the taskbar
+	var width = Math.min(560, roomX - 6);
+	// 550x400 stage + title and status bars, and the touch controls where they show
+	var height = Math.min(Math.round((width - 10) * 400 / 550) + 50 + (touch ? 120 : 0), roomY - 6);
+	if (touch && roomX > roomY) { // landscape phone: the touch controls go either side of the stage
+		height = roomY - 6;
+		width = Math.min(roomX - 6, Math.round((height - 50) * 550 / 400) + 290);
+	}
+	windowElement.classList.add('program');
+	$(windowElement).css({
+		width: width,
+		height: height,
+		left: Math.floor((roomX - width) / 2),
+		top: Math.floor((roomY - height) / 2)
+	});
+	windowElement.style.zIndex = ++globalZindexCounter;
+	// Without iframeFix the iframe swallows the mouse in the middle of a drag
+	$(windowElement).draggable('option', 'iframeFix', true);
+	// Clicks inside the iframe don't reach the window, so bring it to the front on focus
+	frame.addEventListener('load', function() {
+		frame.contentWindow.addEventListener('pointerdown', function() {
+			windowElement.style.zIndex = ++globalZindexCounter;
+		}, true);
+		frame.contentWindow.focus();
+	});
+	// Pause the program while its window is minimized
+	new MutationObserver(function() {
+		if (frame.contentWindow && frame.contentWindow.setPaused)
+			frame.contentWindow.setPaused(windowElement.classList.contains('minimized'));
+	}).observe(windowElement, { attributes: true, attributeFilter: ['class'] });
 }
 
 /*Window Object Constructor
@@ -56,6 +101,8 @@ function uiWindow(title, body, height, width) {
 				icon.src = PICTUREICONPATH;
 			if (title.substring(title.length-4)==".pdf")
 				icon.src = PDFICONPATH;
+			if (title=="akr.exe" || title=="akr2.exe")
+				icon.src = "ico/programs/" + title.substring(0, title.length-4) + ".png";
 			butts = document.createElement("div");
 			butts.setAttribute("class","buttons");
 				b1 = document.createElement('button');
