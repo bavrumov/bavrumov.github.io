@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+	<title>A Koopa's Revenge</title>
+	<link rel="icon" href="../ico/programs/akr.png" type="image/png" />
+	<link rel="stylesheet" href="../contra/win98.css">
+	<style>
+		html, body { margin: 0; height: 100%; overflow: hidden; background: #bfbfbf; }
+		body {
+			display: grid;
+			grid-template: "stage" 1fr "pad" auto "status" auto / 100%;
+			-webkit-user-select: none; user-select: none;
+			-webkit-touch-callout: none;
+		}
+		#stage { grid-area: stage; min-height: 0; background: #000; position: relative; }
+		#stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+		#stage > p { color: #fff; text-align: center; margin: 0; padding: 20px; box-sizing: border-box; font-size: 13px; }
+
+		/* Touch controls: below the game in portrait, either side of it in landscape */
+		#pad { grid-area: pad; display: none; justify-content: space-between; padding: 8px; touch-action: none; }
+		@media (pointer: coarse) { #pad { display: flex; } #keys { display: none; } #status #tip { display: inline; } }
+		#pad > div { display: grid; gap: 4px; grid-template-columns: repeat(3, 46px); grid-auto-rows: 42px; touch-action: none; }
+		#pad button { padding: 0; font-size: 12px; touch-action: none; -webkit-tap-highlight-color: transparent; }
+		#pad button.held {
+			box-shadow: 1px 1px 0 0 #000 inset;
+			border-color: #808080 #dfdfdf #dfdfdf #808080;
+		}
+		#pad .wide { grid-column: span 3; }
+		@media (pointer: coarse) and (min-aspect-ratio: 3/2) {
+			body { grid-template: "left stage right" 1fr "status status status" auto / auto 1fr auto; }
+			#pad { display: contents; }
+			#pad > div { align-content: end; padding: 6px; grid-template-columns: repeat(3, 40px); }
+			#pad > #dirs { grid-area: left; }
+			#pad > #acts { grid-area: right; }
+		}
+
+		#status {
+			grid-area: status; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px;
+			margin: 2px; padding: 2px 4px;
+			border: 1px solid; border-color: #808080 #dfdfdf #dfdfdf #808080;
+		}
+		#tip { display: none; }
+		#status a { color: #000080; }
+	</style>
+</head>
+<body class="win98">
+	<div id="stage"></div>
+	<div id="pad">
+		<div id="dirs"></div>
+		<div id="acts"></div>
+	</div>
+	<div id="status">
+		<span id="keys"></span>
+		<span id="tip"></span>
+		<span>Game &copy; <a id="home" target="_blank" rel="noopener">Lambta</a> &middot; <a id="repo" target="_blank" rel="noopener">My 3DS port</a></span>
+	</div>
+
+	<script>
+	// Plays one of the two Flash games with Ruffle: /akr/?game=akr or /akr/?game=akr2.
+	// Opened in a window by akr.exe and akr2.exe (see filedata.xml).
+	var GAMES = {
+		akr: {
+			title: "A Koopa's Revenge",
+			swf: "akr.swf",
+			home: "https://lambta.co/a-koopas-revenge/",
+			repo: "https://github.com/bavrumov/koopas-revenge-3ds",
+			keys: "Arrows: move · Space: jump · Z or Ctrl: run, fire · Esc: quit level",
+			tip: "Menu: tap the green shells",
+			// Ctrl + arrows switches desktops on a Mac, so Z works as Ctrl too
+			alias: { KeyZ: "ControlLeft" },
+			buttons: [["Menu", "Escape", "wide"], ["Run", "ControlLeft"], null, ["Jump", "Space"]]
+		},
+		akr2: {
+			title: "A Koopa's Revenge 2",
+			swf: "akr2.swf",
+			home: "https://lambta.co/a-koopas-revenge-2/",
+			repo: "https://github.com/bavrumov/koopas-revenge-2-3ds",
+			keys: "Arrows: move · S: jump · A: attack · F: item · P: pause",
+			alias: {},
+			buttons: [["Pause", "KeyP"], ["Enter", "Enter"], ["Item", "KeyF"], ["Attack", "KeyA"], null, ["Jump", "KeyS"]]
+		}
+	};
+	// code: [key, keyCode]
+	var KEYS = {
+		ArrowLeft: ["ArrowLeft", 37], ArrowUp: ["ArrowUp", 38], ArrowRight: ["ArrowRight", 39], ArrowDown: ["ArrowDown", 40],
+		Space: [" ", 32], ControlLeft: ["Control", 17], Escape: ["Escape", 27], Enter: ["Enter", 13],
+		KeyA: ["a", 65], KeyF: ["f", 70], KeyP: ["p", 80], KeyS: ["s", 83]
+	};
+
+	var name = new URLSearchParams(location.search).get("game");
+	var game = GAMES.hasOwnProperty(name) ? GAMES[name] : GAMES.akr;
+	var stage = document.getElementById("stage");
+	var player = null;
+
+	document.title = game.title;
+	document.getElementById("keys").textContent = game.keys;
+	document.getElementById("tip").textContent = game.tip || "";
+	document.getElementById("home").href = game.home;
+	document.getElementById("repo").href = game.repo;
+
+	function sendKey(type, code) {
+		if (!player) return;
+		player.dispatchEvent(new KeyboardEvent(type, {
+			key: KEYS[code][0], code: code, keyCode: KEYS[code][1], which: KEYS[code][1],
+			bubbles: true, composed: true, cancelable: true
+		}));
+	}
+
+	["keydown", "keyup"].forEach(function (type) {
+		window.addEventListener(type, function (e) {
+			if (e.isTrusted && game.alias[e.code]) sendKey(type, game.alias[e.code]);
+		});
+	});
+
+	// --- Touch controls ---
+
+	function addButtons(parent, list) {
+		list.forEach(function (b) {
+			var el = document.createElement(b ? "button" : "span");
+			if (b) {
+				el.textContent = b[0];
+				el.dataset.code = b[1];
+				if (b[2]) el.className = b[2];
+			}
+			parent.appendChild(el);
+		});
+	}
+	addButtons(document.getElementById("dirs"), [
+		null, ["▲", "ArrowUp"], null,
+		["◀", "ArrowLeft"], ["▼", "ArrowDown"], ["▶", "ArrowRight"]
+	]);
+	addButtons(document.getElementById("acts"), game.buttons);
+
+	// Which button each finger is on; a finger can slide from one button to the next
+	var fingers = {};
+	function setFinger(id, btn) {
+		var old = fingers[id];
+		if (old === btn) return;
+		fingers[id] = btn;
+		if (old && !isHeld(old)) { old.classList.remove("held"); sendKey("keyup", old.dataset.code); }
+		if (btn && !btn.classList.contains("held")) { btn.classList.add("held"); sendKey("keydown", btn.dataset.code); }
+	}
+	function isHeld(btn) {
+		return Object.keys(fingers).some(function (id) { return fingers[id] === btn; });
+	}
+	function buttonAt(e) {
+		var el = document.elementFromPoint(e.clientX, e.clientY);
+		return (el && el.closest("#pad button")) || null;
+	}
+	var pad = document.getElementById("pad");
+	pad.addEventListener("pointerdown", function (e) {
+		e.preventDefault(); // keeps the focus, and so the keys, on the game
+		pad.setPointerCapture(e.pointerId);
+		setFinger(e.pointerId, buttonAt(e));
+	});
+	pad.addEventListener("pointermove", function (e) {
+		if (e.pointerId in fingers) setFinger(e.pointerId, buttonAt(e));
+	});
+	["pointerup", "pointercancel", "lostpointercapture"].forEach(function (type) {
+		pad.addEventListener(type, function (e) { setFinger(e.pointerId, null); delete fingers[e.pointerId]; });
+	});
+	pad.addEventListener("mousedown", function (e) { e.preventDefault(); });
+	pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+	// --- Player ---
+
+	function fail() {
+		stage.innerHTML = "<p>This program has performed an illegal operation and will be shut down.<br /><br />(The Flash player didn't load. Check your connection and open it again.)</p>";
+	}
+
+	// The desktop calls this when the window is minimized or restored, to stop the game and its music
+	var pausedByDesktop = false;
+	function setPaused(paused) {
+		if (!player) return;
+		var api = player.ruffle();
+		if (paused && !api.suspended) { pausedByDesktop = true; api.suspend(); }
+		else if (!paused && pausedByDesktop) { pausedByDesktop = false; api.resume(); }
+	}
+
+	window.RufflePlayer = { config: { autoplay: "auto", unmuteOverlay: "visible", letterbox: "on", backgroundColor: "#000000", contextMenu: "off" } };
+
+	function start() {
+		player = window.RufflePlayer.newest().createPlayer();
+		stage.appendChild(player);
+		var api = player.ruffle();
+		api.load({ url: game.swf }).catch(fail);
+	}
+	</script>
+	<script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.8.0/ruffle.js"
+		integrity="sha384-QkUl27FYChnBloiwoEpIU1b1xXHyCq62i6CpX0taseumQpWzJjDjQAILMWBUBtTQ"
+		crossorigin="anonymous" onload="start()" onerror="fail()"></script>
+</body>
+</html>

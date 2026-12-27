@@ -221,5 +221,15 @@
 		</content>
 	</file>
 
+	<file>
+		<name>akr.exe</name>
+		<content><iframe src="./akr/?game=akr" title="A Koopa's Revenge" allow="autoplay; fullscreen">Your browser is too old for this one.</iframe></content>
+	</file>
+
+	<file>
+		<name>akr2.exe</name>
+		<content><iframe src="./akr/?game=akr2" title="A Koopa's Revenge 2" allow="autoplay; fullscreen">Your browser is too old for this one.</iframe></content>
+	</file>
+
 </desktop>
 <!-- emmet shortcut: file>(name+content>div.innerWindow) -->

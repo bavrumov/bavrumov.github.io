@@ -168,6 +168,31 @@ body {
 	background-size: 80% 80%;
 }
 
+.file .fileicon.exe{
+	background-image: url(ico/classic/exe_file-1.png);
+	display: inline-block;
+	background-repeat: no-repeat;
+	background-position: center;
+	width: 56px;
+	height: 56px;
+	background-size: 80% 80%;
+}
+.file .fileicon.exe.clicked{
+	background-image: linear-gradient(rgba(0, 0, 80, 0.40), rgba(0, 0, 80, 0.40)), url(ico/classic/exe_file-1.png);
+}
+.file .fileicon.exe.akr{
+	background-image: url(ico/programs/akr.png);
+}
+.file .fileicon.exe.akr.clicked{
+	background-image: linear-gradient(rgba(0, 0, 80, 0.40), rgba(0, 0, 80, 0.40)), url(ico/programs/akr.png);
+}
+.file .fileicon.exe.akr2{
+	background-image: url(ico/programs/akr2.png);
+}
+.file .fileicon.exe.akr2.clicked{
+	background-image: linear-gradient(rgba(0, 0, 80, 0.40), rgba(0, 0, 80, 0.40)), url(ico/programs/akr2.png);
+}
+
 .filename{
 	color: black;
 	padding: 1px 3px 1px;
@@ -196,6 +221,29 @@ body {
 	background-color:white;
 	height: 100%;
 	overflow: auto;
+}
+
+/* ── Program windows (.exe): an iframe that fills the window ── */
+.win98 .window.program {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+.win98 .window.program.minimized {
+	display: none;
+}
+.win98 .window.program .content {
+	flex: 1;
+	min-height: 0;
+	padding: 2px;
+	margin: 0;
+}
+.win98 .window.program iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
 }
 
 /* ── Taskbar ──────────────────────────────────────────── */

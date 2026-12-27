@@ -29,6 +29,9 @@ function domItem(item){
 		else{
 			extension = item.name.substring(item.name.length - 3);
 			className = "fileicon " + extension;
+			// Programs have their own icons, by name: "akr.exe" gets the class "akr"
+			if (extension == "exe")
+				className += " " + item.name.substring(0, item.name.length - 4);
 			one.setAttribute("class",className);
 		}
 	i.appendChild(one);
