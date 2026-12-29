@@ -60,7 +60,7 @@ To add a new file to the desktop: add an `<item>` to `filestructure.xml`, then a
 - `akr/index.html` is self-contained: it runs the SWFs in `akr/` with [Ruffle](https://ruffle.rs) (pinned version from jsDelivr, with an SRI hash; update both together), and has the key hints and touch controls for each game.
 - `createNewWindow` passes `.exe` titles to `setUpProgramWindow` (`oldWindow.js`), which sizes the window on screen and pauses the game while it is minimized.
 - The icon comes from the name: `akr.exe` gets the CSS class `akr` (`main.css`) and `ico/programs/akr.png` in the title bar.
-- `/?run=akr.exe` opens a program on load. The project cards on borisavrumov.com link to this, so keep it working.
+- `/?run=akr.exe` opens a program on load. The project cards on borisavrumov.com and the MS-DOS prompt's `akr` commands link to this, so keep it working.
 
 ### Password protection
 
@@ -68,7 +68,7 @@ To add a new file to the desktop: add an `<item>` to `filestructure.xml`, then a
 
 ### MS-DOS terminal
 
-A separate page at `/ms-dos/index.html` (self-contained, no shared JS). Supported commands: `cls`, `exit` (returns to `/`), and `Paycheck.sh <salary> [zip]` — which POSTs to SmartAsset via `corsproxy.io` and displays annualized take-home pay.
+A separate page at `/ms-dos/index.html` (self-contained, no shared JS). Supported commands: `cls`, `exit` (returns to `/`), `akr` / `akr2` (with or without `.exe`; open the game on the desktop through `/?run=`), and `Paycheck.sh <salary> [zip]` — which POSTs to SmartAsset via `corsproxy.io` and displays annualized take-home pay.
 
 ### CSS
 
