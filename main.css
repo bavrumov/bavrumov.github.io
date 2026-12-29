@@ -350,6 +350,28 @@ body {
 	text-decoration: none;
 }
 
+/* "Programs" shares its .folder class with the desktop icons. Undo their 88px box,
+   which left a gap between the item and its submenu that dropped the hover. */
+.win98 .start-menu .item.folder {
+	display: block;
+	width: auto;
+	padding: 10px;
+	text-align: left;
+}
+
+/* Like Win98, keep the submenu open briefly after the pointer leaves,
+   so a diagonal move across the other items doesn't close it */
+.win98 .start-menu .menu-content .menu-content {
+	display: block;
+	visibility: hidden;
+	transition: visibility 0s 0.4s;
+}
+.win98 .start-menu .item.folder:hover > .menu-content,
+.win98 .start-menu .item.folder:focus > .menu-content {
+	visibility: visible;
+	transition-delay: 0s;
+}
+
 /* ── Window states ────────────────────────────────────── */
 .win98 .window.minimized {
 	display: none;

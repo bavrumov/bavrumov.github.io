@@ -107,8 +107,9 @@
 			wireUpWindowButtons(myFolder.windowElement, fname);
 		}
 
-		// Wire up static HTML items (hidden folder contents)
-		$(".file, .folder").each(function() { wireUpItem(this); });
+		// Wire up static HTML items (hidden folder contents), but not the
+		// start menu's "Programs" item, which also has the .folder class
+		$(".file, .folder").not("#startMenu *").each(function() { wireUpItem(this); });
 
 		$(".win98").on("click", function(e) {
 			if (this === e.target) $(".file, .folder").children().removeClass("clicked");
