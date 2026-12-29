@@ -61,6 +61,7 @@
     dosWriteLine('Microsoft(R) Windows 98');
     dosWriteLine('   (C)Copyright Microsoft Corp 1981-1998.\n');
     dosWriteHTML('Type <span style="color:#fff">Paycheck.sh &lt;AnnualSalary&gt; [ZipCode]</span> to calculate take-home pay.');
+    dosWriteHTML('Type <span style="color:#fff">akr</span> or <span style="color:#fff">akr2</span> to play A Koopa\'s Revenge 1 or 2.');
     dosWriteHTML('Type <span style="color:#fff">exit</span> to return to Windows.');
     dosWriteLine('');
 
@@ -100,6 +101,11 @@
             while (term.firstChild !== inputLine) term.removeChild(term.firstChild);
         } else if (prog === 'exit') {
             window.location.href = '/';
+        } else if (/^akr2?(\.exe)?$/.test(prog)) {
+            // The games run in a window on the desktop, which opens them from this link
+            var program = prog.replace('.exe', '') + '.exe';
+            dosWriteLine('Starting Windows 98 to run ' + program + '...');
+            setTimeout(function () { window.location.href = '/?run=' + program; }, 700);
         } else if (prog === 'paycheck.sh') {
             var salary = parts[1];
             var zip = parts[2] || '10055';
